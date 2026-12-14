@@ -41,24 +41,45 @@ $buildContext = function (string $title = 'Portal Demo') {
         ],
         'organizationProfile' => (object)[
             'website_name' => 'Diskominfo Portal Resmi',
+            'organization_name' => 'Dinas Komunikasi, Informatika dan Statistik Provinsi Gorontalo',
+            'tagline' => 'Transparansi Informasi Publik dan Layanan Digital Terintegrasi',
+            'vision' => 'Terwujudnya tata kelola pemerintahan berbasis elektronik yang transparan, akuntabel, dan melayani.',
+            'mission' => "1. Meningkatkan infrastruktur teknologi informasi dan komunikasi yang handal.\n2. Memperkuat keterbukaan informasi publik yang cepat dan akurat.\n3. Mengembangkan layanan pemerintahan digital yang terintegrasi.",
             'header_logo_mode' => 'logo_name',
             'logo_url' => null, // tema menampilkan inisial nama situs
             'favicon_url' => null,
             'email' => 'diskominfo@example.go.id',
             'phone' => '(0435) 821123',
+            'website_url' => 'https://diskominfo.gorontaloprov.go.id',
             'address' => 'Jl. Sapta Marga No. 12, Kompleks Perkantoran Pemerintah Daerah',
             'accessibility_mode' => 'standard',
             'rating_enabled' => false,
         ],
     ]);
 
+    $address = (object)[
+        'street' => 'Jl. Sapta Marga No. 12, Kompleks Perkantoran Pemerintah Daerah',
+        'village' => 'Botu',
+        'district' => 'Dumbo Raya',
+        'regency' => 'Kota Gorontalo',
+        'province' => 'Gorontalo',
+        'postal_code' => '96119',
+        'full_address' => 'Jl. Sapta Marga No. 12, Kompleks Perkantoran Pemerintah Daerah, Kota Gorontalo, Gorontalo 96119',
+        'map_embed' => null,
+    ];
+
     $profile = (object)[
         'website_name' => 'Diskominfo Portal Resmi',
+        'organization_name' => 'Dinas Komunikasi, Informatika dan Statistik Provinsi Gorontalo',
+        'tagline' => 'Transparansi Informasi Publik dan Layanan Digital Terintegrasi',
+        'vision' => 'Terwujudnya tata kelola pemerintahan berbasis elektronik yang transparan, akuntabel, dan melayani.',
+        'mission' => "1. Meningkatkan infrastruktur teknologi informasi dan komunikasi yang handal.\n2. Memperkuat keterbukaan informasi publik yang cepat dan akurat.\n3. Mengembangkan layanan pemerintahan digital yang terintegrasi.",
         'header_logo_mode' => 'logo_name',
         'logo_url' => null, // tema menampilkan inisial nama situs
         'favicon_url' => null,
         'email' => 'diskominfo@example.go.id',
         'phone' => '(0435) 821123',
+        'website_url' => 'https://diskominfo.gorontaloprov.go.id',
         'address' => 'Jl. Sapta Marga No. 12, Kompleks Perkantoran Pemerintah Daerah',
     ];
     // Akun media sosial demo untuk platform yang dibaca dari profil ({platform}_url).
@@ -78,9 +99,10 @@ $buildContext = function (string $title = 'Portal Demo') {
 
     $layoutSections = app(WorkbenchCustomizer::class)->layoutSections();
 
-    return array_merge(compact('app', 'profile', 'seo', 'layoutSections'), [
+    return array_merge(compact('app', 'profile', 'address', 'seo', 'layoutSections'), [
         // Sama dengan PublicLayoutService::getSharedPublicViewData(): layout membaca warna tema dari sini.
         'application' => $app,
+        'bladePath' => "themes.{$activeThemeKey}",
         'themeConfig' => app(WorkbenchCustomizer::class)->themeConfiguration(),
         'menus' => app(WorkbenchCustomizer::class)->menus(),
         // Sama dengan PublicLayoutService::getSharedPublicViewData() di webuild-app.
@@ -512,6 +534,12 @@ Route::get('/f/{feature_key}', function (string $feature_key) use ($renderConten
 })->name('public.features.show');
 Route::get('/f/map', fn () => redirect('/'))->name('public.geo-maps.index');
 Route::get('/f/map/{slug}', fn () => redirect('/'))->name('public.geo-maps.show');
+Route::get('/profil', function () use ($buildContext) {
+    $theme = config('theme.active', 'modern');
+    $ctx = $buildContext('Profil Website');
+
+    return view("themes.{$theme}.pages.profile.profile", $ctx);
+})->name('public.profile.index');
 Route::get('/p/{slug}', fn () => redirect('/'))->name('public.pages.show');
 Route::post('/f/comments/{type}/{id}', fn () => back())->name('public.comments.store');
 

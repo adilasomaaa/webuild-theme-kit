@@ -34,6 +34,7 @@ class DefaultThemeContract implements ThemeContract
             'ar-preview' => 'ar_preview',
             'geo-map' => 'geo_map',
             'geo-map-list' => 'geo_map',
+            'profile' => 'profile',
         ];
     }
 
@@ -43,7 +44,7 @@ class DefaultThemeContract implements ThemeContract
             'header' => ['header_logo', 'header_menu', 'header_search', 'header_button', 'empty'],
             'main' => [
                 'hero', 'slider', 'rich_text', 'contents', 'single_highlight', 'maklumat_pelayanan',
-                'profile_video', 'image', 'html_embed', 'card_info', 'card_grid', 'audio', 'documents',
+                'profile_video', 'website_profile', 'image', 'html_embed', 'card_info', 'card_grid', 'audio', 'documents',
                 'media_gallery', 'contact', 'maps_embed', 'geo_map', 'booking_methods', 'booking_tracking',
                 'guestbook_widget', 'agenda', 'pranala', 'faq', 'organization_structure', 'social_media',
                 'registered_applications', 'content_reference', 'document_reference',
@@ -73,6 +74,7 @@ class DefaultThemeContract implements ThemeContract
             'agenda' => $variant('timeframe', ['today' => 'Hari ini', 'this_week' => 'Minggu ini', 'this_month' => 'Bulan ini']),
             'documents' => $variant('layout_variant', ['grid' => 'Grid', 'list' => 'Daftar']),
             'faq' => $variant('layout_orientation', ['vertical' => 'Vertikal', 'horizontal' => 'Horizontal']),
+            'website_profile' => $variant('layout_orientation', ['vertical' => 'Vertikal', 'horizontal' => 'Horizontal']),
             'slider' => $variant('aspect_ratio', ['21:9' => 'Panorama', '16:10' => 'Layar lebar', '4:3' => 'Klasik', '16:9' => 'Video']),
         ];
     }
@@ -141,6 +143,7 @@ class DefaultThemeContract implements ThemeContract
             'public.organization-structures.show',
             'public.pages.show',
             'public.pranala.index',
+            'public.profile.index',
             'public.search',
             'admin.bookings.validate',
         ];
