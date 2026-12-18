@@ -10,8 +10,10 @@ use Webuild\ThemeKit\Workbench\DynamicContent;
 Route::get('/theme-assets/{themeKey}/{asset}', function (string $themeKey, string $asset) {
     abort_unless(preg_match('#^dist/[a-zA-Z0-9_./-]+\.(css|js|mjs|png|jpg|jpeg|webp|gif|svg|woff2?|ttf|ico|avif)$#i', $asset) === 1 && ! str_contains($asset, '..'), 404);
     abort_unless(preg_match('/^[a-z0-9_-]+$/', $themeKey) === 1, 404);
-    $root = realpath(dirname(__DIR__, 3).'/themes/'.$themeKey.'/dist');
-    $path = realpath(dirname(__DIR__, 3).'/themes/'.$themeKey.'/'.$asset);
+    $themeRoot = \Webuild\ThemeKit\ThemeAssetRenderer::resolveThemeRoot($themeKey);
+    abort_unless($themeRoot !== null, 404);
+    $root = realpath($themeRoot.'/dist');
+    $path = realpath($themeRoot.'/'.$asset);
     abort_unless($root && $path && str_starts_with($path, $root.DIRECTORY_SEPARATOR) && is_file($path), 404);
     $mime = match (strtolower(pathinfo($path, PATHINFO_EXTENSION))) {
         'css' => 'text/css; charset=UTF-8',

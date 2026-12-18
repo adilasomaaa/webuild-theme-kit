@@ -6,16 +6,32 @@ use Illuminate\Support\Facades\File;
 
 class ThemeAssetRenderer
 {
-    public static function render(string $themeKey): string
+    public static function resolveThemeRoot(string $themeKey): ?string
     {
         if (! preg_match('/^[a-z0-9_-]+$/', $themeKey)) {
+            return null;
+        }
+
+        if (function_exists('app') && app()->bound(ThemeRegistry::class)) {
+            $registered = app(ThemeRegistry::class)->get($themeKey);
+            $basePath = is_array($registered) ? ($registered['base_path'] ?? null) : null;
+            if (is_string($basePath) && $basePath !== '' && is_file($basePath.'/theme.json')) {
+                return rtrim($basePath, "/\\");
+            }
+        }
+
+        $fallback = dirname(__DIR__, 2).'/themes/'.$themeKey;
+
+        return is_file($fallback.'/theme.json') ? $fallback : null;
+    }
+
+    public static function render(string $themeKey): string
+    {
+        $root = self::resolveThemeRoot($themeKey);
+        if ($root === null) {
             return '';
         }
-        $root = dirname(__DIR__, 2).'/themes/'.$themeKey;
         $manifestPath = $root.'/theme.json';
-        if (! is_file($manifestPath)) {
-            return '';
-        }
         $manifest = json_decode(File::get($manifestPath), true);
         if (! is_array($manifest)) {
             return '';

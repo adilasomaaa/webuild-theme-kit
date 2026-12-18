@@ -45,8 +45,13 @@ class ThemeKitServiceProvider extends ServiceProvider
                 $themePath = $saved;
             }
         }
-        if (! $themePath) {
-            $themePath = getcwd();
+        if (! $themePath || ! file_exists($themePath . '/theme.json')) {
+            $cwd = getcwd();
+            if (is_string($cwd) && file_exists($cwd . '/theme.json')) {
+                $themePath = $cwd;
+            } elseif (file_exists(dirname(__DIR__, 4) . '/theme.json')) {
+                $themePath = dirname(__DIR__, 4);
+            }
         }
 
         $manifestPath = $themePath . '/theme.json';

@@ -17,6 +17,7 @@ $activeThemePath = getenv('THEME_PATH') ?: (is_file($activeThemeFile) ? trim((st
 
 $autoloadFiles = [
     ...($activeThemePath !== '' ? [$activeThemePath . '/vendor/autoload.php'] : []),
+    dirname(__DIR__, 4) . '/autoload.php',
     __DIR__ . '/../vendor/autoload.php',
     __DIR__ . '/../../vendor/autoload.php',
     dirname(__DIR__, 2) . '/themes/modern/vendor/autoload.php',

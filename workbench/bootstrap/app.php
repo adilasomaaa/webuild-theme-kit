@@ -5,6 +5,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Support\Facades\Blade;
 use Webuild\ThemeKit\ThemeKitServiceProvider;
+use Webuild\ThemeKit\ThemeRegistry;
 
 // Register ThemeKit and Themes PSR-4 autoload fallback
 spl_autoload_register(function ($class) {
@@ -43,6 +44,7 @@ spl_autoload_register(function ($class) {
 require_once __DIR__ . '/../app/Models/WorkbenchStubs.php';
 require_once __DIR__ . '/../app/Support/ThemeDemoData.php';
 require_once __DIR__ . '/../app/Support/WorkbenchCustomizer.php';
+require_once __DIR__ . '/../app/Support/WorkbenchViewFinder.php';
 require_once __DIR__ . '/../app/Http/Middleware/InjectCustomizerDrawer.php';
 require_once __DIR__ . '/../database/seeders/ThemeDemoSeeder.php';
 
@@ -93,6 +95,20 @@ $app = Application::configure(basePath: $basePath)
 
 // Register ThemeKitServiceProvider
 $app->register(ThemeKitServiceProvider::class);
+$app->extend('view.finder', static function (\Illuminate\View\FileViewFinder $finder, Application $app): \App\Support\WorkbenchViewFinder {
+    $workbenchFinder = new \App\Support\WorkbenchViewFinder(
+        $app['files'],
+        $finder->getPaths(),
+        $finder->getExtensions(),
+        $app->make(ThemeRegistry::class),
+    );
+
+    foreach ($finder->getHints() as $namespace => $hints) {
+        $workbenchFinder->addNamespace($namespace, $hints);
+    }
+
+    return $workbenchFinder;
+});
 $app->singleton(\App\Support\WorkbenchCustomizer::class);
 
 $app->booted(static function (): void {
