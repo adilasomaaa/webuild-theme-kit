@@ -296,7 +296,11 @@ if (! $workbenchBootstrap) {
 
 putenv('THEME_PATH=' . __DIR__);
 $_ENV['THEME_PATH'] = __DIR__;
-@file_put_contents(dirname($workbenchBootstrap, 2) . '/storage/active_theme.txt', __DIR__);
+$activeThemeFile = dirname($workbenchBootstrap, 2) . '/storage/active_theme.txt';
+if (! is_dir(dirname($activeThemeFile))) {
+    @mkdir(dirname($activeThemeFile), 0755, true);
+}
+@file_put_contents($activeThemeFile, __DIR__);
 
 $app = require_once $workbenchBootstrap;
 $kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);

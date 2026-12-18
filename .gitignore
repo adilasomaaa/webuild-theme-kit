@@ -3,6 +3,7 @@
 /workbench/storage/
 /workbench/bootstrap/cache/
 /workbench/public/build
+/workbench/public/illustrations
 .env
 .DS_Store
 

@@ -48,6 +48,21 @@ require_once __DIR__ . '/../database/seeders/ThemeDemoSeeder.php';
 
 $basePath = dirname(__DIR__);
 
+// Ensure required workbench runtime directories exist (ignored in Git, so absent on fresh composer install)
+foreach ([
+    'bootstrap/cache',
+    'storage/app',
+    'storage/framework/cache/data',
+    'storage/framework/sessions',
+    'storage/framework/views',
+    'storage/logs',
+] as $dir) {
+    $fullDir = $basePath . '/' . $dir;
+    if (! is_dir($fullDir)) {
+        @mkdir($fullDir, 0755, true);
+    }
+}
+
 // Ensure workbench sqlite database exists
 $dbPath = $basePath . '/database/database.sqlite';
 if (! file_exists($dbPath)) {
