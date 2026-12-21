@@ -197,7 +197,8 @@
     function field(name, def, value, onChange) {
         const label = def.label ?? name;
         const type = def.type ?? 'string';
-        const help = def.help ? h('span', { class: 'field-help' }, def.help) : null;
+        const description = def.description ?? def.help;
+        const help = description ? h('span', { class: 'field-help' }, description) : null;
         const changeAndRender = (v) => { onChange(v); render(); };
 
         if (type === 'boolean') {
@@ -656,26 +657,29 @@
         draft.theme ??= {};
         const settings = schema.themeSettings ?? {};
         const colorKeys = ['primary_color', 'secondary_color', 'accent_color'].filter((key) => settings[key]?.type === 'color');
+        const activePresetKeys = colorKeys.length === 3 ? colorKeys : (settings.primary_color?.type === 'color' ? ['primary_color'] : []);
         const apply = (colors) => {
-            colorKeys.forEach((key, i) => { draft.theme[key] = colors[i]; });
+            activePresetKeys.forEach((key, i) => { draft.theme[key] = colors[i]; });
             previewColors();
             markDirty(true);
         };
-        const defaults = colorKeys.map((key) => settings[key].default);
-        const isCurrent = (colors) => colorKeys.every((key, i) => draft.theme[key]?.toLowerCase() === colors[i]?.toLowerCase());
+        const defaults = activePresetKeys.map((key) => settings[key].default);
+        const isCurrent = (colors) => activePresetKeys.length > 0 && activePresetKeys.every((key, i) => draft.theme[key]?.toLowerCase() === colors[i]?.toLowerCase());
 
         if (!Object.keys(settings).length) return [h('p', { class: 'hint' }, 'Tema ini tidak mendefinisikan settings_schema di theme.json.')];
         return [
-            h('p', { class: 'hint' }, 'Warna tema dari theme.json → settings_schema. Perubahan langsung terlihat di halaman; klik Simpan agar tetap dipakai setelah reload.'),
-            colorKeys.length === 3 ? [
+            h('p', { class: 'hint' }, 'Token tema dari theme.json → settings_schema. Perubahan langsung terlihat di halaman; klik Simpan agar tetap dipakai setelah reload.'),
+            activePresetKeys.length > 0 ? [
                 h('h3', {}, 'Palet cepat'),
                 h('div', { class: 'palette-grid' },
-                    [['Default tema', ...defaults], ...COLOR_PRESETS].map(([label, ...colors]) =>
-                        h('button', { type: 'button', class: 'palette' + (isCurrent(colors) ? ' active' : ''), 'aria-pressed': String(isCurrent(colors)), onclick: () => apply(colors) },
-                            h('span', { class: 'swatches' }, colors.map((color) => h('span', { style: `background: ${color}` }))),
-                            label))),
+                    [['Default tema', ...defaults], ...COLOR_PRESETS].map(([label, ...colors]) => {
+                        const slice = colors.slice(0, activePresetKeys.length);
+                        return h('button', { type: 'button', class: 'palette' + (isCurrent(slice) ? ' active' : ''), 'aria-pressed': String(isCurrent(slice)), onclick: () => apply(slice) },
+                            h('span', { class: 'swatches' }, slice.map((color) => h('span', { style: `background: ${color}` }))),
+                            label);
+                    })),
             ] : null,
-            h('h3', {}, 'Warna'),
+            h('h3', {}, 'Token Tema'),
             h('div', { class: 'details', style: 'border: 0; padding: 0' },
                 fieldList(settings, draft.theme, (key, value) => { draft.theme[key] = value; previewColors(); markDirty(); })),
         ];

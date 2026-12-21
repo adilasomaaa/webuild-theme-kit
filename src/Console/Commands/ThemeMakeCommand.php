@@ -53,9 +53,12 @@ class ThemeMakeCommand extends Command
                 ['name' => 'Theme Developer', 'email' => 'dev@example.com'],
             ],
             'settings_schema' => [
-                'primary_color' => ['type' => 'color', 'default' => '#059669', 'label' => 'Warna Utama'],
-                'secondary_color' => ['type' => 'color', 'default' => '#0d9488', 'label' => 'Warna Sekunder'],
-                'accent_color' => ['type' => 'color', 'default' => '#10b981', 'label' => 'Warna Aksen'],
+                'primary_color' => [
+                    'type' => 'color',
+                    'default' => '#059669',
+                    'label' => 'Warna Utama',
+                    'description' => 'Warna identitas utama untuk tombol, tautan, dan elemen aktif.',
+                ],
             ],
             'sections' => DefaultThemeContract::getRequiredSections(),
             'component_variants' => DefaultThemeContract::getBaseVariants(),
@@ -69,6 +72,10 @@ class ThemeMakeCommand extends Command
 
         // 3. Write basic public.blade.php layout
         $layoutContent = <<<'BLADE'
+@php
+    $themeTokens = (array) ($themeConfig ?? data_get($application ?? null, 'activeTheme.configuration', []));
+    $primaryColor = $themeTokens['primary_color'] ?? '#059669';
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -76,6 +83,11 @@ class ThemeMakeCommand extends Command
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $seo['title'] ?? config('app.name', 'Webuild') }}</title>
     @themeAssets('{$themeKey}')
+    <style nonce="{{ $cspNonce ?? '' }}">
+        :root {
+            --theme-primary: {{ $primaryColor }};
+        }
+    </style>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col antialiased">
     @includeFirst(["themes.{$themeKey}.layouts.header", 'theme::layouts.header'])
@@ -316,7 +328,7 @@ PHP;
 
         // 10. CHANGELOG.md and README.md
         File::put($targetPath . '/CHANGELOG.md', "# Changelog - Tema {$title}\n\n## [1.0.0] - " . date('Y-m-d') . "\n\n- Rilis inisial tema {$title}.\n");
-        File::put($targetPath . '/README.md', "# Tema {$title} (`theme-{$slug}`)\n\nTema portal Webuild mandiri.\n\n## Menjalankan di Lingkungan Lokal\n```bash\ncomposer install\nnpm install && npm run build   # CSS Tailwind ke dist/theme.css (tanpa CDN)\nphp artisan migrate --seed\nphp artisan serve\n```\n\nBuka `http://localhost:8000` di peramban Anda.\n\n## Komponen, Variant, dan Data Demo\n\nDaftarkan komponen di `sections`, pilihan variant di `component_variants`, dan field konfigurasi di `component_settings`. Implementasi tampilan tetap berada di Blade. Ubah dummy data workbench pada `demo/data.json` (berita, artikel, galeri, agenda, dokumen, FAQ, dan slider).\n\n## Memvalidasi Integritas Tema\n```bash\nphp artisan theme:check --render\n```\n\nOpsi `--render` merender halaman utama aplikasi aktif. Jalankan dari workbench dan aplikasi Webuild untuk memeriksa kedua konteks tersebut.\n");
+        File::put($targetPath . '/README.md', "# Tema {$title} (`theme-{$slug}`)\n\nTema portal Webuild mandiri.\n\n## Menjalankan di Lingkungan Lokal\n```bash\ncomposer install\nnpm install && npm run build   # CSS Tailwind ke dist/theme.css (tanpa CDN)\nphp artisan migrate --seed\nphp artisan serve\n```\n\nBuka `http://localhost:8000` di peramban Anda.\n\n## Token Tema (`settings_schema`)\n\nSetiap tema wajib mendeklarasikan `primary_color` (`type: \"color\"`) di `theme.json -> settings_schema`. Anda dapat menambah token opsional bertipe `color` atau `select` beserta `description` agar muncul otomatis di halaman Kustomisasi Tema admin.\n\n## Komponen, Variant, dan Data Demo\n\nDaftarkan komponen di `sections`, pilihan variant di `component_variants`, dan field konfigurasi di `component_settings`. Implementasi tampilan tetap berada di Blade. Ubah dummy data workbench pada `demo/data.json` (berita, artikel, galeri, agenda, dokumen, FAQ, dan slider).\n\n## Memvalidasi Integritas Tema\n```bash\nphp artisan theme:check --render\n```\n\nOpsi `--render` merender halaman utama aplikasi aktif. Jalankan dari workbench dan aplikasi Webuild untuk memeriksa kedua konteks tersebut.\n");
 
         $demoDataTemplate = dirname(__DIR__, 3) . '/workbench/demo/data.json';
         if (File::exists($demoDataTemplate)) {

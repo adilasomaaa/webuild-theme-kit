@@ -462,6 +462,89 @@ class ThemeManagerService
             }
         }
 
+        $settingsSchema = $manifest['settings_schema'] ?? null;
+        if (! is_array($settingsSchema) || $settingsSchema === [] || array_is_list($settingsSchema)) {
+            $errors[] = "Field 'settings_schema' pada theme.json wajib berupa object non-kosong.";
+        } else {
+            $primarySchema = $settingsSchema['primary_color'] ?? null;
+            if (! is_array($primarySchema) || ($primarySchema['type'] ?? null) !== 'color') {
+                $errors[] = "Token wajib 'primary_color' bertipe 'color' belum dideklarasikan di 'settings_schema'.";
+            }
+
+            foreach ($settingsSchema as $tokenKey => $tokenDef) {
+                if (! is_string($tokenKey) || ! preg_match('/^[a-z][a-z0-9_]*$/', $tokenKey)) {
+                    $errors[] = "Key token '{$tokenKey}' di 'settings_schema' harus berupa snake_case huruf kecil.";
+
+                    continue;
+                }
+
+                if (! is_array($tokenDef)) {
+                    $errors[] = "Definisi token '{$tokenKey}' di 'settings_schema' harus berupa object.";
+
+                    continue;
+                }
+
+                $tokenType = $tokenDef['type'] ?? null;
+                if (! in_array($tokenType, ['color', 'select'], true)) {
+                    $errors[] = "Tipe token '{$tokenKey}' di 'settings_schema' harus berupa 'color' atau 'select'.";
+                }
+
+                if (! is_string($tokenDef['label'] ?? null) || trim($tokenDef['label']) === '') {
+                    $errors[] = "Token '{$tokenKey}' di 'settings_schema' harus memiliki 'label'.";
+                }
+
+                if (array_key_exists('description', $tokenDef) && ! is_string($tokenDef['description'])) {
+                    $errors[] = "Field 'description' pada token '{$tokenKey}' harus berupa string.";
+                }
+
+                if ($tokenType === 'color') {
+                    $defaultColor = $tokenDef['default'] ?? null;
+                    if (! is_string($defaultColor) || preg_match('/^#[0-9a-fA-F]{6}$/', $defaultColor) !== 1) {
+                        $errors[] = "Nilai 'default' pada token warna '{$tokenKey}' harus berupa hex 6 digit (#RRGGBB).";
+                    }
+                } elseif ($tokenType === 'select') {
+                    $options = $tokenDef['options'] ?? null;
+                    if (! is_array($options) || $options === [] || array_is_list($options)) {
+                        $errors[] = "Token select '{$tokenKey}' di 'settings_schema' harus memiliki 'options' berupa object non-kosong.";
+                    } else {
+                        foreach ($options as $optionKey => $optionLabel) {
+                            if (! is_string($optionKey) || $optionKey === '' || ! is_string($optionLabel) || trim($optionLabel) === '') {
+                                $errors[] = "Setiap opsi pada token select '{$tokenKey}' harus memiliki key dan label string.";
+
+                                break;
+                            }
+                        }
+
+                        $defaultOption = $tokenDef['default'] ?? null;
+                        if (! is_string($defaultOption) || ! array_key_exists($defaultOption, $options)) {
+                            $errors[] = "Nilai 'default' pada token select '{$tokenKey}' harus cocok dengan salah satu key 'options'.";
+                        }
+                    }
+                }
+            }
+        }
+
+        if (array_key_exists('color_presets', $manifest)) {
+            $colorPresets = $manifest['color_presets'];
+            if (! is_array($colorPresets) || ! array_is_list($colorPresets)) {
+                $errors[] = "Field 'color_presets' pada theme.json harus berupa array daftar preset.";
+            } else {
+                foreach ($colorPresets as $index => $preset) {
+                    if (! is_array($preset) || ! is_string($preset['name'] ?? null) || trim($preset['name']) === '') {
+                        $errors[] = "Preset warna indeks {$index} di 'color_presets' harus memiliki 'name'.";
+
+                        continue;
+                    }
+
+                    $hasTokens = is_array($preset['tokens'] ?? null) && $preset['tokens'] !== [];
+                    $hasPrimary = is_string($preset['primary_color'] ?? null) && preg_match('/^#[0-9a-fA-F]{6}$/', $preset['primary_color']) === 1;
+                    if (! $hasTokens && ! $hasPrimary) {
+                        $errors[] = "Preset warna '{$preset['name']}' di 'color_presets' harus memiliki 'tokens' atau 'primary_color' hex yang valid.";
+                    }
+                }
+            }
+        }
+
         return ['valid' => $errors === [], 'errors' => array_values(array_unique($errors))];
     }
 
